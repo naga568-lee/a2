@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>嵌入式新手入門課｜從一顆 LED 燈開始</title>
+  <style>
+    /* CSS:BASE-START */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: #11161b;
+      color: #e6edf3;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .section {
+      padding: 72px 0;
+      border-bottom: 1px dashed #28333d;
+    }
+
+    .section-label {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #34d399;
+      background-color: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #f3f6f9;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .section-desc {
+      color: #9fb0c0;
+      font-size: 1rem;
+      margin-bottom: 32px;
+      max-width: 640px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: #f59e0b;
+      color: #11161b;
+    }
+
+    .btn-primary:hover {
+      background-color: #fbbf24;
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: #c9d4df;
+      border-color: #32404d;
+    }
+
+    .btn-ghost:hover {
+      border-color: #34d399;
+      color: #34d399;
+    }
+
+    .mono-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: #9fb0c0;
+    }
+    /* CSS:BASE-END */
+
+    /* CSS:HEADER-START */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(17, 22, 27, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #232d36;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #f3f6f9;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .brand-led {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.8);
+      display: inline-block;
+    }
+
+    .nav-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid #32404d;
+      color: #e6edf3;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .nav-list {
+      display: flex;
+      list-style: none;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .nav-link {
+      color: #a9b8c7;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: #f59e0b;
+    }
+    /* CSS:HEADER-END */
+
+    /* CSS:HERO-START */
+    .hero-section {
+      padding: 88px 0 80px;
+      border-bottom: 1px dashed #28333d;
+    }
+
+    .hero-card {
+      background-color: #171e25;
+      border: 1px solid #28333d;
+      border-radius: 10px;
+      padding: 44px 36px;
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      color: #fbbf24;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      font-size: 2.25rem;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #ffffff;
+      margin-bottom: 18px;
+      max-width: 680px;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: #b4c2d0;
+      margin-bottom: 30px;
+      max-width: 600px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .hero-note {
+      font-size: 0.88rem;
+      color: #8496a8;
+    }
+    /* CSS:HERO-END */
+
+    /* CSS:ABOUT-START */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .about-box {
+      background-color: #171e25;
+      border: 1px solid #26313b;
+      border-radius: 8px;
+      padding: 28px;
+    }
+
+    .about-box-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #f59e0b;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .about-text {
+      color: #c5d1dc;
+      font-size: 0.98rem;
+    }
+    /* CSS:ABOUT-END */
+
+    /* CSS:SKILLS-START */
+    .skills-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .skill-card {
+      background-color: #161c23;
+      border: 1px solid #26313b;
+      border-left: 3px solid #34d399;
+      border-radius: 8px;
+      padding: 24px;
+    }
+
+    .skill-step {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #34d399;
+      margin-bottom: 6px;
+    }
+
+    .skill-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #f3f6f9;
+      margin-bottom: 10px;
+    }
+
+    .skill-desc {
+      font-size: 0.94rem;
+      color: #9fb0c0;
+    }
+    /* CSS:SKILLS-END */
+
+    /* CSS:PROJECTS-START */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .filter-btn {
+      background-color: #171e25;
+      color: #9fb0c0;
+      border: 1px solid #2c3844;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: #f59e0b;
+      color: #f3f6f9;
+    }
+
+    .filter-btn-active {
+      background-color: #f59e0b;
+      color: #11161b;
+      border-color: #f59e0b;
+      font-weight: 600;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .project-card {
+      background-color: #171e25;
+      border: 1px solid #28333d;
+      border-radius: 8px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .project-card-hidden {
+      display: none;
+    }
+
+    .project-tag {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      color: #fbbf24;
+      background-color: rgba(245, 158, 11, 0.12);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .project-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #f3f6f9;
+      margin-bottom: 10px;
+    }
+
+    .project-desc {
+      font-size: 0.93rem;
+      color: #a9b8c7;
+      margin-bottom: 16px;
+    }
+
+    .project-detail {
+      background-color: #11161b;
+      border: 1px dashed #2e3b47;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      color: #9fb0c0;
+      display: none;
+    }
+
+    .project-detail-open {
+      display: block;
+    }
+
+    .project-toggle-btn {
+      background: transparent;
+      border: 1px solid #32404d;
+      color: #c9d4df;
+      padding: 7px 12px;
+      border-radius: 5px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      width: 100%;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .project-toggle-btn:hover {
+      border-color: #34d399;
+      color: #34d399;
+    }
+    /* CSS:PROJECTS-END */
+
+    /* CSS:CONTACT-START */
+    .contact-wrapper {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .contact-form {
+      background-color: #171e25;
+      border: 1px solid #28333d;
+      border-radius: 8px;
+      padding: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #dbe4ed;
+      margin-bottom: 8px;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      padding: 10px 14px;
+      background-color: #11161b;
+      border: 1px solid #32404d;
+      border-radius: 6px;
+      color: #f3f6f9;
+      font-size: 0.96rem;
+      font-family: inherit;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      outline: none;
+      border-color: #f59e0b;
+    }
+
+    .form-feedback {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .form-feedback-error {
+      display: block;
+      background-color: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .form-feedback-success {
+      display: block;
+      background-color: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #6ee7b7;
+    }
+
+    .contact-info-card {
+      background-color: #161c23;
+      border: 1px dashed #2e3b47;
+      border-radius: 8px;
+      padding: 28px;
+    }
+
+    .contact-info-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f3f6f9;
+      margin-bottom: 14px;
+    }
+
+    .contact-info-item {
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+      color: #a9b8c7;
+    }
+
+    .contact-info-highlight {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #34d399;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+    /* CSS:CONTACT-END */
+
+    /* CSS:FOOTER-START */
+    .site-footer {
+      padding: 36px 0;
+      text-align: center;
+      color: #7c8e9f;
+      font-size: 0.88rem;
+    }
+
+    .back-to-top {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background-color: #1e2730;
+      color: #f59e0b;
+      border: 1px solid #374654;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.2s ease, border-color 0.2s ease;
+      z-index: 40;
+    }
+
+    .back-to-top:hover {
+      border-color: #f59e0b;
+      transform: translateY(-2px);
+    }
+
+    .back-to-top-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    /* CSS:FOOTER-END */
+
+    /* CSS:RESPONSIVE-START */
+    @media (max-width: 768px) {
+      .nav-toggle {
+        display: inline-block;
+      }
+
+      .nav-list {
+        display: none;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background-color: #161c23;
+        border-bottom: 1px solid #28333d;
+        flex-direction: column;
+        padding: 16px 20px;
+        gap: 14px;
+        align-items: flex-start;
+      }
+
+      .nav-list-open {
+        display: flex;
+      }
+
+      .hero-card {
+        padding: 28px 22px;
+      }
+
+      .hero-title {
+        font-size: 1.75rem;
+      }
+
+      .about-grid,
+      .skills-list,
+      .projects-grid,
+      .contact-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* CSS:RESPONSIVE-END */
+  </style>
+</head>
+<body>
+  <!-- SECTION:HEADER-START -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand js-scroll-link" data-target="hero">
+        <span class="brand-led" aria-hidden="true"></span>
+        <span>嵌入式新手實驗室</span>
+      </a>
+
+      <button type="button" class="nav-toggle js-nav-toggle" aria-expanded="false" aria-label="開啟導覽選單">
+        選單 ☰
+      </button>
+
+      <nav aria-label="主導覽列">
+        <ul class="nav-list js-nav-list">
+          <li><a href="#about" class="nav-link js-scroll-link" data-target="about">關於教練</a></li>
+          <li><a href="#skills" class="nav-link js-scroll-link" data-target="skills">課程範例</a></li>
+          <li><a href="#projects" class="nav-link js-scroll-link" data-target="projects">實作作品</a></li>
+          <li><a href="#contact" class="nav-link js-scroll-link" data-target="contact">預約試聽</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <!-- SECTION:HEADER-END -->
+
+  <main>
+    <!-- SECTION:HERO-START -->
+    <section class="hero-section js-section-hero">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-badge">
+            <span>// BEGINNER_FRIENDLY_EMBEDDED_COURSE</span>
+          </div>
+          <h1 class="hero-title">從一顆 LED 燈開始，寫出你的第一個嵌入式程式</h1>
+          <p class="hero-subtitle">不用怕硬體太難，手把手帶你認識開發板與感測器，零基礎也能輕鬆入門。</p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary js-hero-cta">我想了解課程</button>
+            <button type="button" class="btn btn-ghost js-scroll-link" data-target="projects">先看學員作品</button>
+            <span class="hero-note">✦ 小班陪伴・含課前準備清單</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- SECTION:HERO-END -->
+
+    <!-- SECTION:ABOUT-START -->
+    <section class="section js-section-about">
+      <div class="container">
+        <span class="section-label">01 // ABOUT_COACH</span>
+        <h2 class="section-title">過來人陪伴，消除對硬體的恐懼</h2>
+        <p class="section-desc">你不需要先變成電子系學霸，我們用軟體人聽得懂的方式，一步步把程式碼接上真實世界。</p>
+
+        <div class="about-grid">
+          <article class="about-box">
+            <h3 class="about-box-title">👨‍💻 講師背景故事</h3>
+            <p class="about-text">
+              我曾經也是看著電路圖就頭痛的純軟體工程師，花了許多時間才跨過硬體門檻。這幾年累積了多項物聯網與穿戴裝置的開發經驗後，決定把那些「當初沒人教、自己摸索很久」的眉角整理成新手聽得懂的語言。
+            </p>
+          </article>
+
+          <article class="about-box">
+            <h3 class="about-box-title">💡 教學核心理念</h3>
+            <p class="about-text">
+              不背艱澀的資料手冊（Datasheet），先看到畫面、先讓燈亮起來，再回頭補原理，用成就感帶動學習。遇到接線錯誤或程式卡關時，教練會陪你一起看懂除錯訊息，建立動手實作的自信。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <!-- SECTION:ABOUT-END -->
+
+    <!-- SECTION:SKILLS-START -->
+    <section class="section js-section-skills">
+      <div class="container">
+        <span class="section-label">02 // CORE_SKILLS</span>
+        <h2 class="section-title">經典入門 4 步驟，循序漸進</h2>
+        <p class="section-desc">從最單純的燈號控制開始，慢慢加入開關、環境感測與電腦通訊，每一步都有看得見的成果。</p>
+
+        <div class="skills-list">
+          <article class="skill-card">
+            <div class="skill-step">STEP 01</div>
+            <h3 class="skill-name">GPIO 數位輸出 — 讓 LED 閃爍與呼吸燈</h3>
+            <p class="skill-desc">認識腳位控制與基本迴圈，寫出硬體界的 Hello World。</p>
+          </article>
+
+          <article class="skill-card">
+            <div class="skill-step">STEP 02</div>
+            <h3 class="skill-name">數位輸入與按鍵防彈跳 — 製作實體開關</h3>
+            <p class="skill-desc">學會讀取按鈕狀態，並用程式解決機械開關的訊號雜訊。</p>
+          </article>
+
+          <article class="skill-card">
+            <div class="skill-step">STEP 03</div>
+            <h3 class="skill-name">類比訊號讀取（ADC）— 感測環境光線與溫度</h3>
+            <p class="skill-desc">把真實世界的連續變化轉換成電腦看得懂的數值。</p>
+          </article>
+
+          <article class="skill-card">
+            <div class="skill-step">STEP 04</div>
+            <h3 class="skill-name">序列埠通訊（UART）— 讓開發板跟電腦對話</h3>
+            <p class="skill-desc">在螢幕上印出感測器數據，學會嵌入式開發最實用的除錯技巧。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <!-- SECTION:SKILLS-END -->
+
+    <!-- SECTION:PROJECTS-START -->
+    <section class="section js-section-projects">
+      <div class="container">
+        <span class="section-label">03 // STARTER_PROJECTS</span>
+        <h2 class="section-title">生活實用小物 3 件組</h2>
+        <p class="section-desc">學完基礎語法後，我們會親手做出這三個能放在桌上的實用小裝置。</p>
+
+        <div class="filter-bar" role="group" aria-label="作品分類篩選">
+          <button type="button" class="filter-btn filter-btn-active js-filter-btn" data-filter="all">全部作品</button>
+          <button type="button" class="filter-btn js-filter-btn" data-filter="sensor">感測應用</button>
+          <button type="button" class="filter-btn js-filter-btn" data-filter="interact">互動控制</button>
+        </div>
+
+        <div class="projects-grid">
+          <article class="project-card js-project-card" data-category="sensor">
+            <div>
+              <span class="project-tag">感測應用・PWM</span>
+              <h3 class="project-title">桌面小夜燈（光敏電阻＋PWM）</h3>
+              <p class="project-desc">天黑自動亮起、天亮自動熄滅，還能用旋鈕調整暖光亮度。</p>
+              <div class="project-detail js-project-detail">
+                <strong>學習重點：</strong>ADC 類比讀取、PWM 調光原理、電位器分壓接線。
+              </div>
+            </div>
+            <button type="button" class="project-toggle-btn js-project-toggle">查看學習重點</button>
+          </article>
+
+          <article class="project-card js-project-card" data-category="sensor">
+            <div>
+              <span class="project-tag">感測應用・提醒</span>
+              <h3 class="project-title">植物澆水提醒器（土壤濕度感測＋LED 警示）</h3>
+              <p class="project-desc">即時偵測盆栽乾燥程度，缺水時閃燈提醒，再也不怕忘記澆水。</p>
+              <div class="project-detail js-project-detail">
+                <strong>學習重點：</strong>門檻值判斷（Threshold）、非阻塞閃爍計時、感測器校正。
+              </div>
+            </div>
+            <button type="button" class="project-toggle-btn js-project-toggle">查看學習重點</button>
+          </article>
+
+          <article class="project-card js-project-card" data-category="interact">
+            <div>
+              <span class="project-tag">互動控制・OLED</span>
+              <h3 class="project-title">簡易數位計時器（按鍵＋OLED 螢幕）</h3>
+              <p class="project-desc">打造專屬的番茄鐘，按下實體按鈕開始 25 分鐘專注倒數。</p>
+              <div class="project-detail js-project-detail">
+                <strong>學習重點：</strong>按鍵防彈跳、I2C 螢幕文字顯示、狀態機切換（待機／倒數／暫停）。
+              </div>
+            </div>
+            <button type="button" class="project-toggle-btn js-project-toggle">查看學習重點</button>
+          </article>
+        </div>
+      </div>
+    </section>
+    <!-- SECTION:PROJECTS-END -->
+
+    <!-- SECTION:CONTACT-START -->
+    <section class="section js-section-contact">
+      <div class="container">
+        <span class="section-label">04 // JOIN_US</span>
+        <h2 class="section-title">留下資料，免費領取課前準備清單與試聽連結</h2>
+        <p class="section-desc">不用擔心程度不夠，填寫後我們會寄送新手硬體採購建議與試聽資訊給你。</p>
+
+        <div class="contact-wrapper">
+          <form class="contact-form js-contact-form" novalidate>
+            <div class="form-group">
+              <label class="form-label">
+                你的暱稱／姓名
+                <input type="text" class="form-input js-input-name" name="name" placeholder="例如：小明" required />
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                常用 Email
+                <input type="email" class="form-input js-input-email" name="email" placeholder="example@mail.com" required />
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                目前的基礎程度
+                <select class="form-select js-input-level" name="level">
+                  <option value="">請選擇你的程度</option>
+                  <option value="zero">完全零基礎</option>
+                  <option value="basic">寫過一點程式</option>
+                  <option value="switch">想轉職試水溫</option>
+                </select>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">送出預約</button>
+            <div class="form-feedback js-form-feedback" role="status" aria-live="polite"></div>
+          </form>
+
+          <aside class="contact-info-card">
+            <h3 class="contact-info-title">課程聯絡與新手社群</h3>
+            <div class="contact-info-item">
+              課程諮詢信箱
+              <span class="contact-info-highlight">hello@embedded-starter.tw</span>
+            </div>
+            <div class="contact-info-item">
+              新手交流社群
+              <span class="contact-info-highlight">Discord：嵌入式新手互助會</span>
+            </div>
+            <p class="mono-tag">// 收到資料後將於 24 小時內寄出課前準備清單</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+    <!-- SECTION:CONTACT-END -->
+  </main>
+
+  <!-- SECTION:FOOTER-START -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 嵌入式新手實驗室｜陪你點亮第一顆 LED 燈</p>
+    </div>
+  </footer>
+
+  <button type="button" class="back-to-top js-back-to-top" aria-label="回到頁面頂部">↑ 回到頂部</button>
+  <!-- SECTION:FOOTER-END -->
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      /* JS:NAV-START */
+      var navToggle = document.querySelector(".js-nav-toggle");
+      var navList = document.querySelector(".js-nav-list");
+      var scrollLinks = document.querySelectorAll(".js-scroll-link");
+
+      var sectionMap = {
+        hero: document.querySelector(".js-section-hero"),
+        about: document.querySelector(".js-section-about"),
+        skills: document.querySelector(".js-section-skills"),
+        projects: document.querySelector(".js-section-projects"),
+        contact: document.querySelector(".js-section-contact")
+      };
+
+      if (navToggle && navList) {
+        navToggle.addEventListener("click", function () {
+          var isOpen = navList.classList.toggle("nav-list-open");
+          navToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+      }
+
+      scrollLinks.forEach(function (link) {
+        link.addEventListener("click", function (event) {
+          var targetKey = link.getAttribute("data-target");
+          var targetEl = sectionMap[targetKey];
+          if (targetEl) {
+            event.preventDefault();
+            targetEl.scrollIntoView({ behavior: "smooth" });
+          }
+          if (navList && navList.classList.contains("nav-list-open")) {
+            navList.classList.remove("nav-list-open");
+            if (navToggle) {
+              navToggle.setAttribute("aria-expanded", "false");
+            }
+          }
+        });
+      });
+      /* JS:NAV-END */
+
+      /* JS:HERO-START */
+      var heroCta = document.querySelector(".js-hero-cta");
+      if (heroCta && sectionMap.contact) {
+        heroCta.addEventListener("click", function () {
+          sectionMap.contact.scrollIntoView({ behavior: "smooth" });
+        });
+      }
+      /* JS:HERO-END */
+
+      /* JS:PROJECTS-START */
+      var filterButtons = document.querySelectorAll(".js-filter-btn");
+      var projectCards = document.querySelectorAll(".js-project-card");
+      var toggleButtons = document.querySelectorAll(".js-project-toggle");
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var filterValue = btn.getAttribute("data-filter");
+
+          filterButtons.forEach(function (item) {
+            item.classList.remove("filter-btn-active");
+          });
+          btn.classList.add("filter-btn-active");
+
+          projectCards.forEach(function (card) {
+            var category = card.getAttribute("data-category");
+            if (filterValue === "all" || category === filterValue) {
+              card.classList.remove("project-card-hidden");
+            } else {
+              card.classList.add("project-card-hidden");
+            }
+          });
+        });
+      });
+
+      toggleButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var card = btn.closest(".js-project-card");
+          if (!card) return;
+          var detail = card.querySelector(".js-project-detail");
+          if (!detail) return;
+          var isOpen = detail.classList.toggle("project-detail-open");
+          btn.textContent = isOpen ? "收合學習重點" : "查看學習重點";
+        });
+      });
+      /* JS:PROJECTS-END */
+
+      /* JS:CONTACT-START */
+      var contactForm = document.querySelector(".js-contact-form");
+      var nameInput = document.querySelector(".js-input-name");
+      var emailInput = document.querySelector(".js-input-email");
+      var levelSelect = document.querySelector(".js-input-level");
+      var feedbackBox = document.querySelector(".js-form-feedback");
+
+      function showFeedback(message, isError) {
+        if (!feedbackBox) return;
+        feedbackBox.textContent = message;
+        feedbackBox.classList.remove("form-feedback-error", "form-feedback-success");
+        feedbackBox.classList.add(isError ? "form-feedback-error" : "form-feedback-success");
+      }
+
+      if (contactForm) {
+        contactForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+
+          var nameVal = nameInput ? nameInput.value.trim() : "";
+          var emailVal = emailInput ? emailInput.value.trim() : "";
+          var levelVal = levelSelect ? levelSelect.value : "";
+          var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+          if (!nameVal) {
+            showFeedback("請填寫你的暱稱或姓名喔！", true);
+            if (nameInput) nameInput.focus();
+            return;
+          }
+
+          if (!emailVal || !emailPattern.test(emailVal)) {
+            showFeedback("請輸入正確的 Email 格式，我們才能寄送課前清單給你。", true);
+            if (emailInput) emailInput.focus();
+            return;
+          }
+
+          if (!levelVal) {
+            showFeedback("請選擇你目前的基礎程度。", true);
+            if (levelSelect) levelSelect.focus();
+            return;
+          }
+
+          showFeedback("預約成功！已為 " + nameVal + " 登記試聽，課前準備清單將寄至 " + emailVal + "。", false);
+          contactForm.reset();
+        });
+      }
+      /* JS:CONTACT-END */
+
+      /* JS:BACKTOTOP-START */
+      var backToTopBtn = document.querySelector(".js-back-to-top");
+
+      if (backToTopBtn) {
+        window.addEventListener("scroll", function () {
+          if (window.scrollY > 360) {
+            backToTopBtn.classList.add("back-to-top-visible");
+          } else {
+            backToTopBtn.classList.remove("back-to-top-visible");
+          }
+        });
+
+        backToTopBtn.addEventListener("click", function () {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      /* JS:BACKTOTOP-END */
+    });
+  </script>
+</body>
+</html>
